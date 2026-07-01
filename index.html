@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>装修获客 AI 工作台</title>
+  <style>
+    :root{
+      --ink:#17261f;
+      --muted:#64746d;
+      --line:#d8e4dd;
+      --surface:#ffffff;
+      --soft:#f5f8f6;
+      --green:#0f6b4a;
+      --green-dark:#08432f;
+      --amber:#b7791f;
+      --blue:#2563eb;
+      --red:#b42318;
+      --shadow:0 14px 34px rgba(18,38,31,.08);
+      --radius:8px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;color:var(--ink);background:#eef3ef}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .shell{max-width:1240px;margin:0 auto;padding:18px}
+    .topbar{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:stretch;margin-bottom:16px}
+    .hero,.panel,.stat,.item{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero{padding:22px;display:grid;align-content:center;min-height:150px}
+    .eyebrow{font-size:13px;font-weight:900;color:var(--amber);margin-bottom:8px}
+    h1,h2,h3{margin:0;color:var(--green-dark)}
+    h1{font-size:34px;line-height:1.14}
+    h2{font-size:22px;line-height:1.2}
+    h3{font-size:16px;line-height:1.35}
+    p{margin:0}
+    .lead{max-width:760px;margin-top:10px;color:var(--muted);line-height:1.7}
+    .company{padding:18px}
+    .label{display:block;margin:0 0 7px;font-size:13px;font-weight:900;color:#40534b}
+    .input,.textarea,.select{width:100%;border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:10px 11px;outline:none;color:var(--ink)}
+    .textarea{min-height:96px;resize:vertical;line-height:1.65}
+    .input:focus,.textarea:focus,.select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,107,74,.12)}
+    .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}
+    .nav{position:sticky;top:14px;align-self:start;padding:10px}
+    .nav button{width:100%;border:0;border-radius:var(--radius);background:transparent;padding:12px 13px;text-align:left;font-weight:900;color:#20342b}
+    .nav button.active{background:var(--green-dark);color:white}
+    .main{min-width:0}
+    .view{display:grid;gap:14px}
+    .grid{display:grid;gap:12px}
+    .stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .panel{padding:18px}
+    .stat{padding:16px}
+    .stat .value{font-size:30px;font-weight:900;color:var(--green-dark);margin-top:4px}
+    .muted{font-size:13px;color:var(--muted);line-height:1.65}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+    .btn{border-radius:var(--radius);padding:9px 14px;font-weight:900;border:1px solid var(--line);background:#fff;color:var(--green-dark)}
+    .btn.primary{border-color:var(--green-dark);background:var(--green-dark);color:#fff}
+    .btn.blue{border-color:var(--blue);background:var(--blue);color:#fff}
+    .btn.danger{border-color:#f1c8c2;color:var(--red)}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .list{display:grid;gap:10px}
+    .item{padding:14px}
+    .item-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+    .item-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .pre{white-space:pre-wrap;line-height:1.82;color:#31433a}
+    .copyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{display:inline-flex;align-items:center;min-height:26px;border:1px solid #d6e2dc;border-radius:999px;background:#f8faf9;padding:3px 9px;font-size:12px;font-weight:800;color:#465a51}
+    .notice{border-left:4px solid var(--amber);background:#fffaf0;padding:12px 14px;border-radius:var(--radius);color:#5d3a08;line-height:1.6}
+    .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+    .step{border:1px solid var(--line);border-radius:var(--radius);background:#f9fbfa;padding:12px;min-height:92px}
+    .step b{display:block;color:var(--green-dark);margin-bottom:6px}
+    .split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px}
+    .history{max-height:720px;overflow:auto;padding-right:2px}
+    .history .item{box-shadow:none}
+    .empty{border:1px dashed #cddbd4;border-radius:var(--radius);padding:22px;background:#fafcfb;color:var(--muted)}
+    .toast{position:fixed;right:18px;bottom:18px;background:#17261f;color:#fff;border-radius:var(--radius);padding:11px 14px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .license-bar{margin-bottom:14px;border:1px solid #d8c18d;background:#fffaf0;border-radius:var(--radius);padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;color:#5d3a08;font-size:13px;line-height:1.6}
+    .license-watermark{position:fixed;right:18px;bottom:12px;z-index:1;pointer-events:none;color:rgba(8,67,47,.16);font-size:12px;text-align:right;line-height:1.5}
+    .footer-note{margin-top:16px;border-top:1px solid var(--line);padding:14px 2px 4px;color:var(--muted);font-size:12px;line-height:1.7}
+    .hidden{display:none!important}
+    @media(max-width:920px){
+      .shell{padding:12px}
+      .topbar,.layout,.split{grid-template-columns:1fr}
+      .license-bar{display:block}
+      .nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .stats,.two,.three,.steps{grid-template-columns:1fr}
+      h1{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="licenseBar" class="license-bar"></div>
+    <header class="topbar">
+      <div class="hero">
+        <div class="eyebrow">本地装修 / 建材 / 定制家居</div>
+        <h1>AI 线上获客运营工作台</h1>
+        <p class="lead">围绕客户痛点，把真实案例、老板观点和成交动作组合成可拍、可发、可复盘的短视频内容包。</p>
+      </div>
+      <div class="panel company">
+        <label class="label" for="company">当前企业名称</label>
+        <input id="company" class="input" value="同城装修获客工作台">
+        <p class="muted" style="margin-top:10px">数据只保存在本机浏览器，可导入导出给团队接着用。</p>
+      </div>
+    </header>
+    <div class="layout">
+      <nav class="panel nav" id="nav"></nav>
+      <main class="main">
+        <section id="dashboard" class="view"></section>
+        <section id="license" class="view hidden"></section>
+        <section id="profile" class="view hidden"></section>
+        <section id="rules" class="view hidden"></section>
+        <section id="autopilot" class="view hidden"></section>
+        <section id="audit" class="view hidden"></section>
+        <section id="generator" class="view hidden"></section>
+        <section id="content" class="view hidden"></section>
+        <section id="cases" class="view hidden"></section>
+        <section id="opinions" class="view hidden"></section>
+        <section id="review" class="view hidden"></section>
+      </main>
+    </div>
+    <div id="footerNote" class="footer-note"></div>
+  </div>
+  <div id="licenseWatermark" class="license-watermark"></div>
+  <div id="toast" class="toast"></div>
+  <script>
+    const KEY="local-ai-leads-single-v2";
+    const oldKey="local-ai-leads-single-v1";
+    const defaultState={
+      company:"同城装修获客工作台",
+      packages:[],
+      cases:[{
+        title:"110 平客户担心中途增项",
+        customer:"首次装修业主",
+        info:"三室两厅 / 110 平 / 预算 18 万",
+        pain:"担心报价低开高走，施工中途不断增项",
+        solution:"提前拆分固定项、可变项、自选项，签约前讲清楚验收节点。",
+        result:"客户明确预算后预约量房并成交。"
+      }],
+      opinions:[{
+        title:"报价不是越低越好",
+        content:"客户真正要比的不是第一眼总价，而是谁能把材料、工艺、增项边界和售后责任讲清楚。",
+        fit:"报价太贵、怕增项、怕被坑"
+      }],
+      profile:{
+        brand:"同城装修获客工作台",
+        city:"本地同城",
+        business:"装修设计 / 半包全包 / 旧房翻新",
+        customer:"首次装修、改善型装修、老房翻新的本地业主",
+        price:"中端预算，重视透明报价和落地效果",
+        style:"老板本人出镜，真诚、直接、讲清风险",
+        products:"免费量房、报价避坑清单、设计方案咨询",
+        proof:"本地真实案例、报价拆解表、材料样板、施工节点表、工地现场",
+        avoid:"不承诺最低价，不夸大环保效果，不使用虚假案例"
+      },
+      rules:[
+        {title:"真实案例优先",scene:"选题策略",rule:"优先使用真实成交案例、设计图和工地节点，不把泛泛的装修知识当主内容。",why:"案例能筛选有真实装修需求的客户，比纯技巧内容更接近成交。"},
+        {title:"警惕白嫖型流量",scene:"流量判断",rule:"户型图招募、免费设计容易带来评论和私信，但要在复盘时重点看预算咨询、联系方式和预约量房。",why:"漂亮互动数据不等于有效线索。"},
+        {title:"高转化痛点优先",scene:"脚本生成",rule:"报价增项、环保材料、工期延期、落地效果、售后责任是装修客户更愿意沟通的痛点。",why:"这些问题直接关联客户决策风险。"},
+        {title:"自动化必须过审",scene:"发布前审核",rule:"凡是自动生成的案例、承诺、价格、材料品牌和施工结果，发布前必须人工确认。",why:"错误会被批量放大，直接伤害企业信任。"}
+      ],
+      reviews:[],
+      productions:[],
+      audits:[],
+      license:{
+        client:"种子客户试用版",
+        id:"",
+        issueDate:"2026-06-27",
+        expiryDate:"2026-07-27",
+        owner:"企获通",
+        contact:"请联系交付方开通专属授权版",
+        referral:"欢迎转介绍客户。第三方如需使用，请联系交付方开通专属企业变量、判断库和案例库。",
+        terms:"本工作台及配套知识库仅授权购买方内部团队试用/使用，不得转售、转发、复制交付给第三方。关联门店、合作方或转介绍客户如需使用，应另行开通专属授权。"
+      }
+    };
+    const stored=localStorage.getItem(KEY)||localStorage.getItem(oldKey);
+    const state=Object.assign({}, defaultState, stored?JSON.parse(stored):{});
+    state.packages=state.packages||[];
+    state.cases=state.cases||[];
+    state.opinions=state.opinions||[];
+    state.profile=Object.assign({}, defaultState.profile, state.profile||{});
+    state.rules=state.rules||defaultState.rules.slice();
+    state.reviews=state.reviews||[];
+    state.productions=state.productions||[];
+    state.audits=state.audits||[];
+    state.license=Object.assign({}, defaultState.license, state.license||{});
+    if(!state.license.id) state.license.id="QHT-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+
+    const tabs=[["dashboard","工作台"],["license","授权"],["profile","企业变量"],["rules","判断库"],["autopilot","AI生产线"],["audit","审核台"],["generator","痛点生成"],["content","内容库"],["cases","案例库"],["opinions","老板观点"],["review","数据复盘"]];
+    let current="dashboard";
+    let activeId=state.packages[0]?.id||"";
+    let activeProductionId=state.productions[0]?.id||"";
+    const $=id=>document.getElementById(id);
+    const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+    function save(){
+      state.company=$("company")?.value||state.company;
+      localStorage.setItem(KEY,JSON.stringify(state));
+    }
+    function toast(text){
+      $("toast").textContent=text;
+      $("toast").classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1600);
+    }
+    function copyText(txt,btn){
+      if(navigator.clipboard){
+        navigator.clipboard.writeText(txt).then(()=>toast("已复制到剪贴板"));
+      }else{
+        const t=document.createElement("textarea");
+        t.value=txt;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("已复制到剪贴板");
+      }
+      if(btn){btn.textContent="已复制";setTimeout(()=>btn.textContent="复制",1000)}
+    }
+    function block(title,text){
+      return `<div class="item"><div class="copyrow"><b>${esc(title)}</b><button class="btn small" onclick="copyText(this.parentNode.nextElementSibling.innerText,this)">复制</button></div><div class="pre">${esc(text)}</div></div>`;
+    }
+    function field(id,label,value="",rows=1,placeholder=""){
+      const val=esc(value);
+      const ph=esc(placeholder);
+      return `<label><span class="label">${esc(label)}</span>${rows>1?`<textarea id="${id}" class="textarea" rows="${rows}" placeholder="${ph}">${val}</textarea>`:`<input id="${id}" class="input" value="${val}" placeholder="${ph}">`}</label>`;
+    }
+    function num(v){return Number(v)||0}
+    function getForm(ids){
+      return ids.reduce((acc,id)=>(acc[id]=$(id)?.value.trim()||"",acc),{});
+    }
+    function requireField(id,msg){
+      const el=$(id);
+      if(!el||el.value.trim()) return true;
+      el.focus();toast(msg);return false;
+    }
+
+    $("company").oninput=save;
+
+    function gen(input){
+      const pain=input.pain||"客户怕装修踩坑";
+      const customer=input.customer||"首次装修的本地业主";
+      const reason=input.reason||"听过增项、延期、材料不透明的案例";
+      const solution=input.solution||"先把报价、材料、工期和验收节点讲清楚";
+      const caseText=input.caseText||"一个同城客户装修前担心预算失控";
+      const detail=input.detail||"户型、面积、预算和顾虑都需要提前拆清楚";
+      const opinion=input.opinion||"装修不是比谁说得便宜，而是比谁能把风险提前摊开讲明白";
+      const diff=input.diff||"把报价边界、施工节点、材料标准和售后责任写清楚";
+      const action=input.action||"私信领取避坑清单或预约量房";
+      const cleanPain=pain.replace(/^客户怕/,"").replace(/^担心/,"");
+      const script=`开头：如果你准备装修，最担心的是不是${cleanPain}？这条建议先保存。\n\n为什么会担心：这个问题通常发生在${customer}身上。客户不是故意纠结，而是因为${reason}。\n\n常见误区：很多人前期只看总价，没有把材料标准、施工节点、增项边界和售后责任问清楚，所以后面越装越被动。\n\n真实案例：${caseText}。具体情况是：${detail}。\n\n我们的处理：${solution}。和一般只报总价的做法不同，我们会${diff}。\n\n老板观点：${opinion}。\n\n判断标准：签约前至少问清楚三件事：哪些费用固定，哪些费用可能变化，每个关键节点由谁验收、怎么验收。\n\n结尾：如果你也想提前判断自己的装修方案有没有隐形风险，可以${action}。`;
+      return {
+        id:uid(),
+        pain,
+        customer,
+        created:new Date().toLocaleString(),
+        topics:[
+          `${customer}最容易忽略的问题：${pain}`,
+          `为什么同样报价，有的人后期越装越贵？`,
+          `用真实案例讲清楚：${cleanPain}怎么避免`,
+          `老板拆解：装修前必须问清楚的 3 个边界`
+        ],
+        titles:[
+          `装修前怕${cleanPain}，先看这条`,
+          `别只看总价，真正要问的是这里`,
+          `同城业主踩坑前，通常少问了这句话`,
+          `报价低不一定省钱，关键看这 3 项`
+        ],
+        hooks:[
+          `如果你也担心${cleanPain}，这条先保存。`,
+          `很多业主不是预算不够，是一开始没把风险问清楚。`,
+          `同样一套房，有人越装越贵，问题通常出在这个环节。`
+        ],
+        script,
+        shoot:[
+          "老板或资深设计师正面出镜，前 3 秒直接说痛点",
+          "插入报价单、材料样板、施工节点表等证据画面",
+          "案例部分讲清户型、面积、预算、顾虑、处理结果",
+          "镜头不追求花，重点让客户感觉你把风险讲明白",
+          "结尾固定引导：评论户型面积，或私信领取清单"
+        ],
+        privateText:`朋友圈：最近很多${customer}都在问：${pain}。关键不是只比价格，而是提前把预算边界、材料标准和落地节点讲清楚。\n\n微信群：准备装修的朋友可以先想：你最担心的是不是“${pain}”？需要的话我发你一份装修避坑清单。\n\n私聊：你担心的这个问题，建议先看户型、预算和施工节点。我可以先发你一份判断清单，你对照一下就知道风险在哪。`,
+        reply:`评论回复 1：这个问题主要看报价边界和施工节点，方便的话发我户型面积，我帮你看重点。\n\n评论回复 2：不是价格越低越好，关键是材料、工艺、增项和售后有没有写清楚。\n\n私信首句：你现在是准备装修，还是已经拿到报价了？我先按你的阶段发对应清单。`,
+        publish:`平台：抖音同城、视频号、小红书\n发布时间：工作日 11:30-13:00 或 19:30-22:00\n封面字：装修前先问清这 3 件事\n置顶评论：留言户型+面积，我发你装修避坑清单。\n复拍方向：案例版、清单版、老板观点版各拍一条。`
+      };
+    }
+
+    function renderNav(){
+      $("nav").innerHTML=tabs.map(t=>`<button class="${current===t[0]?"active":""}" onclick="show('${t[0]}')">${t[1]}</button>`).join("");
+    }
+    function show(id){
+      current=id;
+      document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+      $(id).classList.remove("hidden");
+      render();
+    }
+    function render(){
+      renderNav();
+      $("company").value=state.company;
+      renderLicenseShell();
+      renderDashboard();
+      renderLicense();
+      renderProfile();
+      renderRules();
+      renderAutopilot();
+      renderAudit();
+      renderGenerator();
+      renderContent();
+      renderCases();
+      renderOpinions();
+      renderReview();
+    }
+    function daysLeft(){
+      const end=new Date((state.license.expiryDate||"").replace(/-/g,"/"));
+      if(!state.license.expiryDate||Number.isNaN(end.getTime())) return "";
+      return Math.ceil((end.getTime()-Date.now())/86400000);
+    }
+    function licenseLine(){
+      const left=daysLeft();
+      const leftText=left===""?"":"｜剩余 "+left+" 天";
+      return `授权客户：${state.license.client||"未填写"}｜授权编号：${state.license.id||"未生成"}｜试用/授权到期：${state.license.expiryDate||"未设置"}${leftText}`;
+    }
+    function renderLicenseShell(){
+      $("licenseBar").innerHTML=`<div><b>企业内部授权版</b>｜${esc(licenseLine())}</div><div>${esc(state.license.contact||"")}</div>`;
+      $("licenseWatermark").innerHTML=`${esc(state.license.client||"内部授权版")}<br>${esc(state.license.id||"")}`;
+      $("footerNote").innerHTML=`${esc(state.license.terms)}<br>转介绍说明：${esc(state.license.referral)}`;
+    }
+    function renderDashboard(){
+      $("dashboard").innerHTML=`<div class="grid stats">${[
+        ["内容包",state.packages.length+" 个"],
+        ["AI成片方案",state.productions.length+" 个"],
+        ["判断规则",state.rules.length+" 条"],
+        ["案例素材",state.cases.length+" 个"],
+        ["复盘记录",state.reviews.length+" 条"]
+      ].map(x=>`<div class="stat"><div class="muted">${x[0]}</div><div class="value">${x[1]}</div></div>`).join("")}</div>
+      <div class="panel">
+        <h2>今天从一个客户痛点开始</h2>
+        <p class="lead">建议先选一个真实客户顾虑，再套入案例和老板观点。内容越具体，员工越容易拍，客户越容易信。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="show('generator')">生成内容包</button>
+          <button class="btn" onclick="show('profile')">完善企业变量</button>
+          <button class="btn" onclick="show('rules')">维护判断库</button>
+          <button class="btn blue" onclick="show('autopilot')">AI自动生产</button>
+          <button class="btn" onclick="fillDemo();show('generator')">填入示例</button>
+          <button class="btn" onclick="exportData()">导出数据</button>
+          <label class="btn">导入数据<input type="file" accept="application/json" style="display:none" onchange="importData(this.files[0])"></label>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="panel">
+          <h3>最近内容包</h3>
+          <div class="list" style="margin-top:12px">${state.packages.slice(0,3).map(p=>miniPackage(p)).join("")||`<div class="empty">还没有生成内容包。</div>`}</div>
+        </div>
+        <div class="panel">
+          <h3>工作建议</h3>
+          <div class="notice" style="margin-top:12px">下一阶段不是只生成文案，而是让系统自动选材、自动组稿、自动形成视频生产指令，再把发布和复盘串起来。</div>
+        </div>
+      </div>`;
+    }
+    function renderLicense(){
+      const l=state.license;
+      $("license").innerHTML=`<div class="panel">
+        <h2>授权交付信息</h2>
+        <p class="muted" style="margin-top:8px">用于种子客户试用、低价合作和转介绍场景。每个客户交付一份带专属授权信息的版本，降低直接复制转售的可能。</p>
+        <div class="grid two" style="margin-top:14px">
+          ${field("licClient","授权客户 / 企业名称",l.client)}
+          ${field("licId","授权编号",l.id)}
+          ${field("licIssue","交付日期",l.issueDate)}
+          ${field("licExpiry","试用 / 授权到期日",l.expiryDate)}
+          ${field("licOwner","交付方",l.owner)}
+          ${field("licContact","开通专属版联系方式",l.contact)}
+          ${field("licReferral","转介绍说明",l.referral,3)}
+          ${field("licTerms","内部使用声明 / 禁止转售条款",l.terms,4)}
+        </div>
+        <div class="actions"><button class="btn primary" onclick="saveLicense()">保存授权信息</button><button class="btn" onclick="newLicenseId()">重新生成授权编号</button><button class="btn" onclick="copyLicenseText()">复制授权声明</button></div>
+      </div>
+      <div class="panel">
+        <h3>建议跟种子客户这样说</h3>
+        <div class="pre" style="margin-top:10px">这版我先给你做低价/免费试用，但它是你们企业内部授权版，里面会写你们公司的变量、案例和判断库。你可以正常给团队使用。\n\n如果你愿意转介绍客户，我会给对方单独开一份专属授权版，并给你转介绍权益；不建议直接把这份复制给别人，因为里面不是对方公司的案例和变量，效果也不稳定。</div>
+      </div>`;
+    }
+    function renderProfile(){
+      const p=state.profile;
+      $("profile").innerHTML=`<div class="panel">
+        <h2>企业变量表</h2>
+        <p class="muted" style="margin-top:8px">变量层负责让同一套行业方法长成客户自己的内容。资料越具体，AI生产线越不容易写成模板话。</p>
+        <div class="grid two" style="margin-top:14px">
+          ${field("pfBrand","企业 / 门店名称",p.brand)}
+          ${field("pfCity","服务城市",p.city)}
+          ${field("pfBusiness","主营业务",p.business,2)}
+          ${field("pfCustomer","目标客户",p.customer,2)}
+          ${field("pfPrice","价格 / 预算区间",p.price,2)}
+          ${field("pfStyle","账号人设 / 表达风格",p.style,2)}
+          ${field("pfProducts","主推产品 / 转化动作",p.products,2)}
+          ${field("pfProof","可用信任素材",p.proof,2)}
+          ${field("pfAvoid","禁用内容 / 风险边界",p.avoid,2)}
+        </div>
+        <div class="actions"><button class="btn primary" onclick="saveProfile()">保存企业变量</button><button class="btn" onclick="profileToAutopilot()">带入AI生产线</button></div>
+      </div>`;
+    }
+    function renderRules(){
+      $("rules").innerHTML=`<div class="panel">
+        <h2>行业判断库</h2>
+        <p class="muted" style="margin-top:8px">判断库不是素材堆，而是告诉 AI 什么内容更接近成交、什么数据容易误导、哪些地方必须人工介入。</p>
+        <div class="grid two" style="margin-top:14px">
+          ${field("rtitle","规则标题")}
+          ${field("rscene","适用场景","选题策略 / 脚本生成 / 发布审核 / 数据复盘")}
+          ${field("rrule","判断规则","",3)}
+          ${field("rwhy","为什么有效 / 什么时候不能照搬","",3)}
+        </div>
+        <div class="actions"><button class="btn primary" onclick="addRule()">保存规则</button></div>
+      </div>
+      <div class="list">${state.rules.map((r,i)=>`<div class="item"><div class="item-head"><div><b>${esc(r.title)}</b><p class="muted">${esc(r.scene||"")}</p></div><div class="item-actions"><button class="btn small" onclick="useRule(${i})">用于生产线</button><button class="btn small danger" onclick="deleteRule(${i})">删除</button></div></div><p class="muted">${esc(r.rule)}</p><p class="muted">原因：${esc(r.why||"")}</p></div>`).join("")||`<div class="empty">还没有判断规则。</div>`}</div>`;
+    }
+    function renderAutopilot(){
+      const activeProduction=state.productions.find(p=>p.id===activeProductionId)||state.productions[0];
+      if(activeProduction) activeProductionId=activeProduction.id;
+      $("autopilot").innerHTML=`<div class="panel">
+        <div class="item-head">
+          <div><h2>AI 自动生产线</h2><p class="muted">从内容包、案例库、老板观点里自动匹配素材，生成可进入视频制作和发布排期的任务包。</p></div>
+          <button class="btn small" onclick="fillAutoDemo()">填入示例</button>
+        </div>
+        <div class="steps">
+          <div class="step"><b>1. 自动选材</b><span class="muted">匹配内容包、案例、观点</span></div>
+          <div class="step"><b>2. 经验判断</b><span class="muted">调用企业变量和判断库</span></div>
+          <div class="step"><b>3. 自动写稿</b><span class="muted">输出脚本、分镜和提示词</span></div>
+          <div class="step"><b>4. 人工审核</b><span class="muted">确认后进入发布排期</span></div>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          ${field("autoGoal","本次内容目标","获客转化",1,"例如：预约量房、私信咨询、领取报价清单")}
+          ${field("autoPlatform","发布平台","抖音同城 / 视频号 / 小红书")}
+          ${field("autoPain","客户痛点或选题方向","客户怕装修报价低开高走，后期不断增项",2,"系统会用它去匹配素材库")}
+          ${field("autoAudience","目标客户",state.profile.customer,2)}
+          ${field("autoTone","账号人设 / 口吻",state.profile.style,2)}
+          ${field("autoAsset","可用画面素材",state.profile.proof,2)}
+        </div>
+        <div class="actions"><button class="btn primary" onclick="runAutopilot()">自动匹配并生成</button></div>
+      </div>
+      <div id="autoResult" class="list">${activeProduction?productionHtml(activeProduction,state.productions.findIndex(p=>p.id===activeProduction.id)):`<div class="empty">还没有 AI 生产任务。填写一个痛点后，系统会自动找素材并生成脚本和视频任务。</div>`}</div>
+      <div class="panel">
+        <h3>历史生产任务</h3>
+        <div id="productionHistory" class="list" style="margin-top:12px">${productionHistoryHtml()}</div>
+      </div>`;
+    }
+    function renderAudit(){
+      $("audit").innerHTML=`<div class="panel">
+        <h2>内容审核台</h2>
+        <p class="muted" style="margin-top:8px">自动化先提高效率，发布前仍要检查品牌信息、真实案例、夸大承诺、敏感词和转化动作。</p>
+      </div>
+      <div class="list">${state.audits.map((a,i)=>auditHtml(a,i)).join("")||`<div class="empty">还没有待审核任务。AI生产线生成任务后，可以送到这里审核。</div>`}</div>`;
+    }
+    function renderGenerator(){
+      $("generator").innerHTML=`<div class="panel">
+        <div class="item-head">
+          <div><h2>客户痛点生成页</h2><p class="muted">先把痛点说具体，再让 AI 工作台拼成完整执行包。</p></div>
+          <button class="btn small" onclick="fillDemo()">填入示例</button>
+        </div>
+        <div class="grid two">
+          ${field("pain","客户痛点","客户怕装修中途增项",1,"例如：客户怕报价低开高走")}
+          ${field("customer","发生在哪类客户身上","首次装修、改善型装修、老房翻新的本地业主")}
+          ${field("reason","客户为什么担心","",3,"例如：身边朋友装修后期不断加钱，自己看不懂报价")}
+          ${field("solution","你们通常怎么解决","",3,"例如：报价拆成固定项、可变项、自选项")}
+          ${field("caseText","真实案例","",3,"例如：110 平三室两厅客户，预算 18 万")}
+          ${field("detail","户型、面积、预算、过程、结果","",3,"越具体越好")}
+          ${field("opinion","老板观点","",3,"例如：低价不是优势，把风险提前讲清楚才是责任")}
+          ${field("diff","你们和同行有什么不同","",3,"例如：签约前给客户确认材料、节点、验收表")}
+          ${field("action","希望客户做什么","私信领取报价避坑清单，或预约免费量房")}
+        </div>
+        <div class="actions"><button class="btn primary" onclick="makePackage()">生成标准内容包</button></div>
+      </div>`;
+    }
+    function miniPackage(p){
+      return `<div class="item"><div class="item-head"><div><b>${esc(p.pain)}</b><p class="muted">${esc(p.created||"")}</p></div><div class="item-actions"><button class="btn small" onclick="openPackage('${p.id}')">查看</button></div></div></div>`;
+    }
+    function renderContent(){
+      const pkg=state.packages.find(p=>p.id===activeId)||state.packages[0];
+      if(!pkg){
+        $("content").innerHTML=`<div class="panel"><h2>内容库</h2><div class="empty" style="margin-top:12px">还没有内容包。先去生成一条，内容会自动保存在这里。</div><div class="actions"><button class="btn primary" onclick="show('generator')">去生成</button></div></div>`;
+        return;
+      }
+      activeId=pkg.id;
+      $("content").innerHTML=`<div class="split">
+        <aside class="panel history">
+          <h3>内容包历史</h3>
+          <div class="list" style="margin-top:12px">${state.packages.map(p=>`<div class="item" style="${p.id===pkg.id?"border-color:#0f6b4a":""}"><b>${esc(p.pain)}</b><p class="muted">${esc(p.created||"")}</p><div class="actions"><button class="btn small" onclick="openPackage('${p.id}')">查看</button><button class="btn small danger" onclick="deletePackage('${p.id}')">删除</button></div></div>`).join("")}</div>
+        </aside>
+        <div class="panel">
+          <div class="item-head">
+            <div><h2>${esc(pkg.pain)}</h2><p class="muted">生成时间：${esc(pkg.created)}</p></div>
+            <button class="btn small" onclick="copyWholePackage('${pkg.id}')">复制整包</button>
+          </div>
+          <div class="tagrow"><span class="tag">${esc(pkg.customer||"本地业主")}</span><span class="tag">短视频</span><span class="tag">私域转化</span></div>
+          <div class="list" style="margin-top:14px">
+            ${block("短视频选题",pkg.topics.map((x,i)=>`${i+1}. ${x}`).join("\n"))}
+            ${block("标题",pkg.titles.map((x,i)=>`${i+1}. ${x}`).join("\n"))}
+            ${block("前 3 秒钩子",pkg.hooks.map((x,i)=>`${i+1}. ${x}`).join("\n"))}
+            ${block("完整口播脚本",pkg.script)}
+            ${block("拍摄执行清单",pkg.shoot.map((x,i)=>`${i+1}. ${x}`).join("\n"))}
+            ${block("私域转化文案",pkg.privateText||pkg.private||"")}
+            ${block("评论 / 私信回复",pkg.reply||"")}
+            ${block("发布建议",pkg.publish)}
+          </div>
+        </div>
+      </div>`;
+    }
+    function renderCases(){
+      $("cases").innerHTML=`<div class="panel"><h2>案例库</h2><p class="muted" style="margin-top:8px">案例越真实，越适合转成短视频脚本。建议保留户型、面积、预算、痛点、处理结果。</p><div class="grid two" style="margin-top:14px">
+        ${field("ctitle","案例标题")}
+        ${field("ccustomer","客户类型")}
+        ${field("cinfo","户型 / 面积 / 预算")}
+        ${field("cpain","客户痛点")}
+        ${field("csolution","解决方案","",3)}
+        ${field("cresult","最终结果","",3)}
+      </div><div class="actions"><button class="btn primary" onclick="addCase()">保存案例</button></div></div>
+      <div class="list">${state.cases.map((c,i)=>`<div class="item"><div class="item-head"><div><b>${esc(c.title)}</b><p class="muted">${esc(c.customer)}｜${esc(c.info)}</p></div><div class="item-actions"><button class="btn small" onclick="useCase(${i})">用于生成</button><button class="btn small danger" onclick="deleteCase(${i})">删除</button></div></div><p class="muted">痛点：${esc(c.pain)}</p></div>`).join("")||`<div class="empty">还没有案例。</div>`}</div>`;
+    }
+    function renderOpinions(){
+      $("opinions").innerHTML=`<div class="panel"><h2>老板观点库</h2><p class="muted" style="margin-top:8px">把老板平时对客户说的话沉淀下来，后面可以反复套进脚本。</p><div class="grid two" style="margin-top:14px">
+        ${field("otitle","观点标题")}
+        ${field("ofit","适合解决什么客户问题")}
+        ${field("ocontent","观点内容","",4)}
+      </div><div class="actions"><button class="btn primary" onclick="addOpinion()">保存观点</button></div></div>
+      <div class="list">${state.opinions.map((o,i)=>`<div class="item"><div class="item-head"><div><b>${esc(o.title)}</b><p class="muted">${esc(o.fit||"")}</p></div><div class="item-actions"><button class="btn small" onclick="useOpinion(${i})">用于生成</button><button class="btn small danger" onclick="deleteOpinion(${i})">删除</button></div></div><p class="muted">${esc(o.content)}</p></div>`).join("")||`<div class="empty">还没有老板观点。</div>`}</div>`;
+    }
+    function renderReview(){
+      $("review").innerHTML=`<div class="panel"><h2>数据复盘</h2><p class="muted" style="margin-top:8px">填入一条视频的数据，系统会判断下一条该优化开头、内容密度还是转化动作。</p><div class="grid three" style="margin-top:14px">
+        ${field("vtitle","视频标题")}
+        ${field("views","播放量","0")}
+        ${field("finish","完播率（%）","0")}
+        ${field("likes","点赞数","0")}
+        ${field("comments","评论数","0")}
+        ${field("saves","收藏数","0")}
+        ${field("msgs","私信数","0")}
+        ${field("leads","留资数","0")}
+        ${field("appointments","预约/量房","0")}
+      </div><div class="actions"><button class="btn primary" onclick="reviewNow()">生成复盘建议</button></div></div>
+      <div id="reviewResult" class="list"></div>
+      <div class="panel"><h3>历史复盘</h3><div id="reviewHistory" class="list" style="margin-top:12px">${reviewHistoryHtml()}</div></div>`;
+    }
+    function reviewHistoryHtml(){
+      return state.reviews.map((r,i)=>`<div class="item"><div class="item-head"><div><b>${esc(r.title||"未命名视频")}</b><p class="muted">${esc(r.created||"")}</p></div><div class="item-actions"><button class="btn small" onclick="saveReviewAsRule(${i})">沉淀规则</button><button class="btn small danger" onclick="deleteReview(${i})">删除</button></div></div><p class="muted">${esc(r.summary)}</p></div>`).join("")||`<div class="empty">还没有复盘记录。</div>`;
+    }
+    function saveProfile(){
+      state.profile={
+        brand:$("pfBrand").value.trim(),
+        city:$("pfCity").value.trim(),
+        business:$("pfBusiness").value.trim(),
+        customer:$("pfCustomer").value.trim(),
+        price:$("pfPrice").value.trim(),
+        style:$("pfStyle").value.trim(),
+        products:$("pfProducts").value.trim(),
+        proof:$("pfProof").value.trim(),
+        avoid:$("pfAvoid").value.trim()
+      };
+      state.company=state.profile.brand||state.company;
+      if(state.profile.brand) state.license.client=state.profile.brand;
+      $("company").value=state.company;
+      save();render();toast("企业变量已保存");
+    }
+    function saveLicense(){
+      state.license={
+        client:$("licClient").value.trim(),
+        id:$("licId").value.trim(),
+        issueDate:$("licIssue").value.trim(),
+        expiryDate:$("licExpiry").value.trim(),
+        owner:$("licOwner").value.trim(),
+        contact:$("licContact").value.trim(),
+        referral:$("licReferral").value.trim(),
+        terms:$("licTerms").value.trim()
+      };
+      if(state.license.client){
+        state.company=state.license.client;
+        state.profile.brand=state.license.client;
+        $("company").value=state.company;
+      }
+      save();render();toast("授权信息已保存");
+    }
+    function newLicenseId(){
+      $("licId").value="QHT-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+      toast("已生成新授权编号");
+    }
+    function copyLicenseText(){
+      const text=`【企业内部授权声明】\n${licenseLine()}\n\n${state.license.terms}\n\n转介绍说明：${state.license.referral}\n\n开通专属版：${state.license.contact}`;
+      copyText(text);
+    }
+    function profileToAutopilot(){
+      saveProfile();
+      show("autopilot");
+      setTimeout(()=>{
+        $("autoAudience").value=state.profile.customer||"";
+        $("autoTone").value=state.profile.style||"";
+        $("autoAsset").value=state.profile.proof||"";
+        $("autoGoal").value=state.profile.products||$("autoGoal").value;
+      },0);
+    }
+    function addRule(){
+      if(!requireField("rtitle","请填写规则标题")) return;
+      const r=getForm(["rtitle","rscene","rrule","rwhy"]);
+      state.rules.unshift({title:r.rtitle,scene:r.rscene,rule:r.rrule,why:r.rwhy});
+      save();render();toast("判断规则已保存");
+    }
+    function deleteRule(i){if(confirm("确定删除这条判断规则？")){state.rules.splice(i,1);save();render();toast("已删除")}}
+    function useRule(i){
+      const r=state.rules[i];
+      show("autopilot");
+      setTimeout(()=>{
+        $("autoPain").value=[$("autoPain").value,r.rule].filter(Boolean).join("\n");
+        toast("判断规则已带入生产线");
+      },0);
+    }
+    function words(text){
+      return String(text||"").replace(/[，。！？、；：]/g," ").split(/\s+/).flatMap(x=>x.length>2?[x,x.slice(0,2),x.slice(-2)]:[x]).filter(Boolean);
+    }
+    function scoreText(query,text){
+      const q=words(query);
+      const hay=String(text||"");
+      return q.reduce((sum,w)=>sum+(hay.includes(w)?1:0),0);
+    }
+    function bestFrom(list,query,reader){
+      let best=null, bestScore=-1;
+      list.forEach((item,index)=>{
+        const s=scoreText(query,reader(item));
+        if(s>bestScore){best=item;bestScore=s;best.index=index}
+      });
+      return best;
+    }
+    function materialSummary(p,c,o){
+      return [
+        `企业变量：${state.profile.brand}｜${state.profile.city}｜${state.profile.business}｜${state.profile.customer}`,
+        p?`内容包：${p.pain}`:"内容包：暂无匹配",
+        c?`案例：${c.title}｜${c.customer}｜${c.info}｜痛点：${c.pain}`:"案例：暂无匹配",
+        o?`观点：${o.title}｜${o.content}`:"观点：暂无匹配"
+      ].join("\n");
+    }
+    function matchedRules(query){
+      return state.rules.slice().sort((a,b)=>scoreText(query,[b.title,b.scene,b.rule,b.why].join(" "))-scoreText(query,[a.title,a.scene,a.rule,a.why].join(" "))).slice(0,3);
+    }
+    function buildProduction(input){
+      const query=[input.autoPain,input.autoAudience,input.autoGoal,state.profile.business,state.profile.customer,state.profile.products].join(" ");
+      const pkg=bestFrom(state.packages,query,p=>[p.pain,p.customer,(p.topics||[]).join(" "),p.script,p.privateText,p.publish].join(" "));
+      const cse=bestFrom(state.cases,query,c=>[c.title,c.customer,c.info,c.pain,c.solution,c.result].join(" "));
+      const opn=bestFrom(state.opinions,query,o=>[o.title,o.fit,o.content].join(" "));
+      const rules=matchedRules(query);
+      const pain=input.autoPain||pkg?.pain||cse?.pain||"客户怕装修踩坑";
+      const audience=input.autoAudience||state.profile.customer||pkg?.customer||cse?.customer||"本地装修业主";
+      const goal=input.autoGoal||state.profile.products||"私信咨询";
+      const tone=input.autoTone||state.profile.style||"老板本人出镜，真诚、直接";
+      const assets=input.autoAsset||state.profile.proof||"门店、工地、报价单、材料样板";
+      const opinion=opn?.content||"装修获客内容不能只讲价格，要把客户最担心的风险提前讲清楚。";
+      const caseLine=cse?`${cse.title}。${cse.info}，客户痛点是${cse.pain}，我们用${cse.solution}，最后${cse.result}`:"用一个真实客户案例讲清楚问题、处理过程和结果。";
+      const sourceScript=pkg?.script||"";
+      const ruleText=rules.map((r,i)=>`${i+1}. ${r.title}：${r.rule}`).join("\n")||"暂无匹配规则";
+      const script=`标题建议：装修前怕${pain.replace(/^客户怕/,"").replace(/^担心/,"")}，先看这条\n\n开头 3 秒：准备装修的朋友，如果你也担心${pain}，这条一定要听完。\n\n客户为什么会焦虑：${audience}最怕的不是多花钱，而是不知道钱到底花在哪里，后期哪些地方可能变化。\n\n真实案例：${caseLine}\n\n老板观点：${opinion}\n\n行业判断：${rules[0]?.rule||"真实案例和报价边界比泛泛技巧更接近成交。"}\n\n怎么判断靠谱：第一，看报价里固定项、可变项、自选项有没有拆开；第二，看材料品牌和施工节点有没有写清；第三，看验收和售后责任有没有提前说清楚。\n\n行动引导：如果你正在对比装修方案，可以评论户型和面积，或者私信我领取报价避坑清单。`;
+      return {
+        id:uid(),
+        title:`${pain}｜${goal}`,
+        pain,
+        created:new Date().toLocaleString(),
+        goal,
+        platform:input.autoPlatform||"抖音同城 / 视频号 / 小红书",
+        matched:materialSummary(pkg,cse,opn),
+        rules:ruleText,
+        sourceScript,
+        script,
+        storyboard:`镜头 1｜老板正面出镜｜直接说客户痛点：${pain}\n镜头 2｜切报价单或材料样板｜指出客户容易忽略的费用边界\n镜头 3｜讲真实案例｜${caseLine}\n镜头 4｜切工地、节点表或设计图｜展示你们怎么把风险讲清楚\n镜头 5｜老板收尾｜引导评论户型面积或私信领取清单`,
+        videoPrompt:`生成一条 45-60 秒本地装修获客短视频。风格：${tone}。画面素材：${assets}。节奏：前 3 秒强痛点，中段用真实案例建立信任，结尾引导${goal}。字幕要清晰，重点词包括：报价边界、材料标准、施工节点、验收责任。`,
+        publish:`发布平台：${input.autoPlatform||"抖音同城 / 视频号 / 小红书"}\n发布时间：工作日 11:30-13:00 或 19:30-22:00\n封面字：装修前先问清报价边界\n标题：装修前怕${pain.replace(/^客户怕/,"").replace(/^担心/,"")}，先看这条\n正文：很多业主不是预算不够，而是一开始没有把费用边界问清楚。评论户型+面积，我发你报价避坑清单。\n置顶评论：你更担心增项、环保、工期还是落地效果？`,
+        metrics:"重点看：3 秒留存、完播率、收藏率、评论率、私信数、预约量房数。",
+        auditStatus:"待审核"
+      };
+    }
+    function productionHtml(p,i){
+      return `<div class="panel">
+        <div class="item-head">
+          <div><h2>${esc(p.title)}</h2><p class="muted">生成时间：${esc(p.created)}｜平台：${esc(p.platform)}</p></div>
+          <div class="item-actions"><button class="btn small" onclick="sendToAudit('${p.id}')">送审</button><button class="btn small" onclick="copyProduction('${p.id}')">复制任务包</button>${i>0?`<button class="btn small danger" onclick="deleteProduction(${i})">删除</button>`:""}</div>
+        </div>
+        <div class="list" style="margin-top:12px">
+          ${block("自动匹配到的素材",p.matched)}
+          ${block("调用的判断规则",p.rules||"暂无")}
+          ${block("自动生成口播脚本",p.script)}
+          ${block("视频分镜任务",p.storyboard)}
+          ${block("视频生成提示词",p.videoPrompt)}
+          ${block("自动发布任务单",p.publish)}
+          ${block("复盘指标",p.metrics)}
+        </div>
+      </div>`;
+    }
+    function productionHistoryHtml(){
+      return state.productions.map((p,i)=>`<div class="item"><div class="item-head"><div><b>${esc(p.title)}</b><p class="muted">${esc(p.created||"")}</p></div><div class="item-actions"><button class="btn small" onclick="showProduction(${i})">查看</button><button class="btn small danger" onclick="deleteProduction(${i})">删除</button></div></div><p class="muted">${esc(p.goal)}｜${esc(p.platform)}</p></div>`).join("")||`<div class="empty">还没有历史生产任务。</div>`;
+    }
+    function runAutopilot(){
+      if(!requireField("autoPain","请先填写客户痛点或选题方向")) return;
+      const p=buildProduction(getForm(["autoGoal","autoPlatform","autoPain","autoAudience","autoTone","autoAsset"]));
+      state.productions.unshift(p);
+      state.audits.unshift({id:uid(),productionId:p.id,title:p.title,status:"待审核",created:new Date().toLocaleString(),checks:{brand:false,case:false,claim:false,words:false,cta:false},note:""});
+      activeProductionId=p.id;
+      save();
+      $("autoResult").innerHTML=productionHtml(p,0);
+      $("productionHistory").innerHTML=productionHistoryHtml();
+      toast("AI生产任务已生成");
+    }
+    function fillAutoDemo(){
+      show("autopilot");
+      setTimeout(()=>{
+        $("autoGoal").value="让客户私信领取报价避坑清单，并预约量房";
+        $("autoPlatform").value="抖音同城 / 视频号";
+        $("autoPain").value="客户怕装修报价低开高走，后期不断增项";
+        $("autoAudience").value="首次装修、预算谨慎、正在对比装修公司的本地业主";
+        $("autoTone").value="老板本人出镜，真诚、直接、把风险讲透";
+        $("autoAsset").value="门店材料区、报价单、施工节点表、工地现场、设计图纸";
+      },0);
+    }
+    function showProduction(i){
+      const p=state.productions[i];
+      if(!p) return;
+      activeProductionId=p.id;
+      show("autopilot");
+    }
+    function deleteProduction(i){
+      if(!confirm("确定删除这个生产任务？")) return;
+      state.productions.splice(i,1);
+      activeProductionId=state.productions[0]?.id||"";
+      save();
+      render();
+      toast("已删除");
+    }
+    function copyProduction(id){
+      const p=state.productions.find(x=>x.id===id);
+      if(!p) return;
+      copyText([`【标题】${p.title}`,`【匹配素材】\n${p.matched}`,`【判断规则】\n${p.rules||""}`,`【脚本】\n${p.script}`,`【分镜】\n${p.storyboard}`,`【视频提示词】\n${p.videoPrompt}`,`【发布任务】\n${p.publish}`,`【复盘指标】\n${p.metrics}`].join("\n\n"));
+    }
+    function auditHtml(a,i){
+      const p=state.productions.find(x=>x.id===a.productionId);
+      const checks=[
+        ["brand","品牌信息准确"],
+        ["case","案例真实可证明"],
+        ["claim","无夸大承诺"],
+        ["words","无敏感/违规表达"],
+        ["cta","转化动作清晰"]
+      ];
+      return `<div class="item">
+        <div class="item-head">
+          <div><b>${esc(a.title)}</b><p class="muted">${esc(a.created)}｜${esc(a.status)}</p></div>
+          <div class="item-actions"><button class="btn small" onclick="showProductionById('${a.productionId}')">查看任务</button><button class="btn small danger" onclick="deleteAudit(${i})">删除</button></div>
+        </div>
+        <div class="grid two">${checks.map(c=>`<label class="tag" style="justify-content:flex-start;border-radius:8px"><input type="checkbox" ${a.checks?.[c[0]]?"checked":""} onchange="toggleAudit(${i},'${c[0]}',this.checked)" style="margin-right:8px">${c[1]}</label>`).join("")}</div>
+        ${field(`auditNote${i}`,"审核备注",a.note||"",2,"例如：案例数字需再核对，标题避免最低价表达")}
+        <div class="actions"><button class="btn primary" onclick="passAudit(${i})">审核通过</button><button class="btn" onclick="rejectAudit(${i})">退回修改</button></div>
+        ${p?`<div class="notice" style="margin-top:12px">发布前重点核对：${esc(state.profile.avoid||"价格、案例、承诺、素材版权和平台规则。")}</div>`:""}
+      </div>`;
+    }
+    function sendToAudit(id){
+      const p=state.productions.find(x=>x.id===id);
+      if(!p) return;
+      state.audits.unshift({id:uid(),productionId:p.id,title:p.title,status:"待审核",created:new Date().toLocaleString(),checks:{brand:false,case:false,claim:false,words:false,cta:false},note:""});
+      save();show("audit");toast("已送到审核台");
+    }
+    function showProductionById(id){activeProductionId=id;show("autopilot")}
+    function toggleAudit(i,key,checked){if(state.audits[i]){state.audits[i].checks=state.audits[i].checks||{};state.audits[i].checks[key]=checked;state.audits[i].note=$(`auditNote${i}`)?.value||state.audits[i].note||"";save()}}
+    function passAudit(i){
+      const a=state.audits[i]; if(!a) return;
+      a.note=$(`auditNote${i}`)?.value||a.note||"";
+      const all=Object.values(a.checks||{}).filter(Boolean).length>=5;
+      a.status=all?"审核通过":"部分通过，需人工确认";
+      const p=state.productions.find(x=>x.id===a.productionId);
+      if(p) p.auditStatus=a.status;
+      save();render();toast(a.status);
+    }
+    function rejectAudit(i){
+      const a=state.audits[i]; if(!a) return;
+      a.note=$(`auditNote${i}`)?.value||a.note||"需要修改";
+      a.status="退回修改";
+      const p=state.productions.find(x=>x.id===a.productionId);
+      if(p) p.auditStatus="退回修改";
+      save();render();toast("已退回修改");
+    }
+    function deleteAudit(i){if(confirm("确定删除这条审核记录？")){state.audits.splice(i,1);save();render();toast("已删除")}}
+
+    function makePackage(){
+      if(!requireField("pain","请先填写客户痛点")) return;
+      const input=getForm(["pain","customer","reason","solution","caseText","detail","opinion","diff","action"]);
+      const p=gen(input);
+      state.packages.unshift(p);
+      activeId=p.id;
+      save();
+      show("content");
+      toast("内容包已生成");
+    }
+    function openPackage(id){activeId=id;show("content")}
+    function deletePackage(id){
+      if(!confirm("确定删除这个内容包？")) return;
+      state.packages=state.packages.filter(p=>p.id!==id);
+      activeId=state.packages[0]?.id||"";
+      save();render();toast("已删除");
+    }
+    function copyWholePackage(id){
+      const p=state.packages.find(x=>x.id===id);
+      if(!p) return;
+      const text=[
+        `【痛点】${p.pain}`,
+        `【选题】\n${p.topics.map((x,i)=>`${i+1}. ${x}`).join("\n")}`,
+        `【标题】\n${p.titles.map((x,i)=>`${i+1}. ${x}`).join("\n")}`,
+        `【脚本】\n${p.script}`,
+        `【拍摄清单】\n${p.shoot.map((x,i)=>`${i+1}. ${x}`).join("\n")}`,
+        `【私域文案】\n${p.privateText||p.private||""}`,
+        `【回复模板】\n${p.reply||""}`,
+        `【发布建议】\n${p.publish}`
+      ].join("\n\n");
+      copyText(text);
+    }
+    function fillDemo(){
+      show("generator");
+      setTimeout(()=>{
+        $("pain").value="客户怕装修报价低开高走，后期不断增项";
+        $("customer").value="首次装修、预算比较谨慎的本地业主";
+        $("reason").value="看过朋友装修案例，前期报价不高，开工后水电、柜体、辅材不断加钱。";
+        $("solution").value="把报价拆成固定项、可变项、自选项，签约前逐项确认材料品牌、施工节点和验收标准。";
+        $("caseText").value="110 平三室两厅客户，预算 18 万，最担心后期超支。";
+        $("detail").value="我们先做预算拆解，再陪客户对比两套方案，最后保留必要项目、删掉低价值装饰，客户当周预约量房。";
+        $("opinion").value="装修报价不是越低越好，真正重要的是把风险提前讲清楚，让客户知道钱花在哪里。";
+        $("diff").value="给客户一张预算边界表，明确哪些费用固定、哪些可能变化、变化由什么条件触发。";
+        $("action").value="私信领取报价避坑清单，或预约免费量房";
+      },0);
+    }
+    function addCase(){
+      if(!requireField("ctitle","请填写案例标题")) return;
+      state.cases.unshift(getForm(["ctitle","ccustomer","cinfo","cpain","csolution","cresult"]));
+      const c=state.cases[0];
+      Object.assign(c,{title:c.ctitle,customer:c.ccustomer,info:c.cinfo,pain:c.cpain,solution:c.csolution,result:c.cresult});
+      delete c.ctitle;delete c.ccustomer;delete c.cinfo;delete c.cpain;delete c.csolution;delete c.cresult;
+      save();render();toast("案例已保存");
+    }
+    function deleteCase(i){if(confirm("确定删除这个案例？")){state.cases.splice(i,1);save();render();toast("已删除")}}
+    function useCase(i){
+      const c=state.cases[i];show("generator");
+      setTimeout(()=>{
+        $("pain").value=c.pain||"";
+        $("customer").value=c.customer||"";
+        $("caseText").value=c.title||"";
+        $("detail").value=`${c.info||""}；方案：${c.solution||""}；结果：${c.result||""}`;
+        toast("案例已带入生成页");
+      },0);
+    }
+    function addOpinion(){
+      if(!requireField("otitle","请填写观点标题")) return;
+      const o=getForm(["otitle","ofit","ocontent"]);
+      state.opinions.unshift({title:o.otitle,fit:o.ofit,content:o.ocontent});
+      save();render();toast("观点已保存");
+    }
+    function deleteOpinion(i){if(confirm("确定删除这条观点？")){state.opinions.splice(i,1);save();render();toast("已删除")}}
+    function useOpinion(i){
+      const o=state.opinions[i];show("generator");
+      setTimeout(()=>{
+        $("pain").value=o.fit||$("pain").value;
+        $("opinion").value=o.content||"";
+        toast("观点已带入生成页");
+      },0);
+    }
+    function reviewNow(){
+      const title=$("vtitle").value.trim()||"未命名视频";
+      const views=Math.max(num($("views").value),1);
+      const finish=num($("finish").value);
+      const comments=num($("comments").value);
+      const saves=num($("saves").value);
+      const msgs=num($("msgs").value);
+      const leads=num($("leads").value);
+      const appts=num($("appointments").value);
+      const issues=[], next=[];
+      if(views<300){issues.push("播放量还小，优先测试标题、封面和发布时间。");next.push("同一脚本换 2 个标题和封面再发一次。")}
+      if(finish<25){issues.push("完播率偏低，前 3 秒可能不够直接。");next.push("开头改成风险句：这 3 个地方不问清，后期最容易加钱。")}
+      if(comments/views<.003){issues.push("评论互动偏弱，结尾没有给客户一个容易回答的问题。");next.push("结尾改成选择题：更担心增项、环保、工期还是落地？")}
+      if(saves/views<.006){issues.push("收藏率不高，清单感还不够强。");next.push("增加 3 条可保存的判断标准。")}
+      if(msgs+leads+appts>0){next.push("已有转化信号，围绕同一痛点继续做案例版、清单版、老板观点版。")}
+      const summary=leads+appts>0?"有转化信号，适合继续系列化。":views>=300?"有曝光但转化弱，需要加强案例证据和结尾动作。":"样本还小，先扩大测试量。";
+      $("reviewResult").innerHTML=block("复盘总结",summary)+block("可能问题",issues.join("\n")||"基础数据健康。")+block("下一条怎么改",next.join("\n"))+block("推荐新选题","1. 为什么装修报价不能只看总价\n2. 装修前最该问清楚的 3 个费用边界\n3. 老板拆解：客户担心被坑时该看哪些证据");
+      state.reviews.unshift({title,summary,issues:issues.join("\n")||"基础数据健康。",next:next.join("\n"),created:new Date().toLocaleString()});
+      save();
+      $("reviewHistory").innerHTML=reviewHistoryHtml();
+      toast("复盘已保存");
+    }
+    function saveReviewAsRule(i){
+      const r=state.reviews[i];
+      if(!r) return;
+      state.rules.unshift({
+        title:`复盘沉淀：${r.title||"未命名视频"}`,
+        scene:"数据复盘",
+        rule:r.next||r.summary,
+        why:`来自 ${r.created||"历史"} 的真实数据复盘。问题：${r.issues||"无"}`
+      });
+      save();show("rules");toast("已沉淀到判断库");
+    }
+    function deleteReview(i){if(confirm("确定删除这条复盘？")){state.reviews.splice(i,1);save();render();toast("已删除")}}
+    function exportData(){
+      save();
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+      a.download="装修获客工作台数据.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function importData(f){
+      if(!f) return;
+      f.text().then(t=>{
+        const data=JSON.parse(t);
+        if(!data||typeof data!=="object") throw new Error("bad");
+        Object.assign(state,defaultState,data);
+        state.packages=state.packages||[];
+        state.cases=state.cases||[];
+        state.opinions=state.opinions||[];
+        state.profile=Object.assign({}, defaultState.profile, state.profile||{});
+        state.rules=state.rules||defaultState.rules.slice();
+        state.reviews=state.reviews||[];
+        state.productions=state.productions||[];
+        state.audits=state.audits||[];
+        state.license=Object.assign({}, defaultState.license, state.license||{});
+        if(!state.license.id) state.license.id="QHT-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+        activeProductionId=state.productions[0]?.id||"";
+        activeId=state.packages[0]?.id||"";
+        save();render();toast("导入成功");
+      }).catch(()=>alert("导入失败，请确认是本工具导出的 JSON 文件"));
+    }
+
+    render();
+    show("dashboard");
+  </script>
+</body>
+</html>
